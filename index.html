@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"
+    />
+    <title>Chess of Empires</title>
+    <meta name="theme-color" content="#0a101a" />
+    <link rel="manifest" href="/app.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <link rel="icon" href="/small.png" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div id="back"></div>
+    <canvas id="stage"></canvas>
+    <header>
+      <button id="home" aria-label="Menü">☰</button
+      ><span>CHESS <i>of</i> EMPIRES</span
+      ><button id="settings" aria-label="Ayarlar">⚙</button>
+    </header>
+    <section id="welcome">
+      <small>◆　 İMPARATORLUKLARIN SAVAŞI 　◆</small>
+      <h1>CHESS <i>of</i><br />EMPIRES</h1>
+      <div id="start">
+        <button id="resume" hidden>Devam et</button
+        ><button class="prime" id="begin">Yeni oyun</button
+        ><button id="demo">Savaş gösterisi</button>
+      </div>
+    </section>
+    <section id="hud" hidden>
+      <div id="info">
+        <small id="arena"></small>
+        <h2 id="status"></h2>
+        <div id="note"></div>
+      </div>
+      <footer>
+        <div id="history"></div>
+        <div id="actions">
+          <button id="undo">↶ Geri</button><button id="view">Kamera</button
+          ><button id="hint">İpucu</button><button id="replay">Tekrar</button>
+        </div>
+        <button hidden id="skip">Atla　›</button>
+      </footer>
+    </section>
+    <dialog id="panel">
+      <button id="close" aria-label="Kapat">×</button>
+      <article></article>
+    </dialog>
+    <div id="loading">Tahta hazırlanıyor…</div>
+    <script>
+      window.addEventListener(
+        "error",
+        () => {
+          let l = document.getElementById("loading");
+          if (l && !l.hidden) {
+            l.innerHTML =
+              '3B görünüm açılamadı. WebGL 2 desteğini kontrol et.<button onclick="location.reload()">Yeniden dene</button>';
+          }
+        },
+        true,
+      );
+    </script>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

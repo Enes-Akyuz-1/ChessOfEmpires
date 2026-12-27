@@ -1,0 +1,9 @@
+Chess of Empires · 0.9.0
+Three.js r180 — MIT — /three.txt
+chess.js 1.4 — BSD-2-Clause — /chess.js.txt
+Stockfish.js 17.1.0, lite single-threaded WASM worker, unmodified — GPLv3 — /stockfish.txt
+Corresponding source and build instructions
+https://github.com/nmrugg/stockfish.js/tree/602fd7e1a571a2be71f242942db90483731f2a1f
+https://github.com/nmrugg/stockfish.js/archive/602fd7e1a571a2be71f242942db90483731f2a1f.zip
+Original code-based 3D models. Arena backdrops and elephant icon created with OpenAI image generation.
+Original instrumental loop, ambience and effects created with OpenAI Sound and Web Audio.
