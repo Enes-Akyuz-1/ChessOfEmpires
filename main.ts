@@ -122,10 +122,12 @@ function field(id, label, list, i = 0) {
     "</select></label>"
   );
 }
+let pieceSize = 0;
 function settings() {
   show(
     "Ayarlar",
     field("area", "Arena", areas, area) +
+      field("pieceSize", "Taş boyutu", ["Standart", "Büyük"], pieceSize) +
       field(
         "quality",
         "Grafik",
@@ -153,13 +155,16 @@ function settings() {
             '"></label>',
         )
         .join("") +
-      '<a style="color:#eac381" href="/credits.txt" target="_blank">Kaynaklar ve lisanslar · 0.10.0</a><button id="done" class="prime">Tamam</button>',
+      '<a style="color:#eac381" href="/credits.txt" target="_blank">Kaynaklar ve lisanslar · 0.11.0</a><button id="done" class="prime">Tamam</button>',
   );
   $("area").disabled = active && mode === 6;
   article.oninput = () => {
     levels.forEach((_, i) => (levels[i] = Number($("vol" + i).value) / 100));
     volumes();
-    const changed = area !== +$("area").value;
+    const changed =
+      area !== +$("area").value || pieceSize !== +$("pieceSize").value;
+    pieceSize = +$("pieceSize").value;
+    S.setSize(pieceSize === 1);
     area = +$("area").value;
     quality = +$("quality").value;
     anim = +$("anim").value;
@@ -173,7 +178,7 @@ function settings() {
     $("arena").textContent = areas[area].toLocaleUpperCase("tr");
     localStorage.setItem(
       "prefs",
-      JSON.stringify({ area, quality, anim, labels, levels }),
+      JSON.stringify({ area, quality, anim, labels, levels, pieceSize }),
     );
     if (active) save();
   };
@@ -615,6 +620,8 @@ const prefs = JSON.parse(localStorage.getItem("prefs") || "null");
 if (prefs) {
   ({ area, quality, anim, labels } = prefs);
   Object.assign(levels, prefs.levels);
+  pieceSize = prefs.pieceSize === 1 ? 1 : 0;
+  S.setSize(pieceSize === 1);
 }
 S.configure(area, quality, labels);
 home();

@@ -2,6 +2,10 @@
 
 Mobil tarayıcılar için Türkçe, üç boyutlu satranç oyunu.
 
+## 0.11.0 · Taş boyutu ve siluetler
+
+Ayarlar → Taş boyutu bölümünde Standart ve Büyük seçenekleri bulunur. Seçim cihazda saklanır. Yedi arenada piyonun başı yuvarlak, vezirin üstü taç biçiminde. Şah, kale, at ve fil tepeden de ayırt edilebilecek biçimde modellendi.
+
 ## 0.10.0 · Arena ve balkon
 
 Yedi arenanın her birinde oyun alanı zemine işlendi. Taşlar %19 büyüdü ve beklerken de yöreye göre farklı başlıklar, takılar ve renkler taşıyor. Roma kartalı, kuzey kurdu ve Mısır skarabesi gibi sancaklar salonları ayırt etmeyi kolaylaştırıyor. Dekorlar tarihsel ve fantastik öğeleri birleştiriyor.

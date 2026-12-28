@@ -1,4 +1,4 @@
-Chess of Empires · 0.10.0
+Chess of Empires · 0.11.0
 Three.js r180 — MIT — /three.txt
 chess.js 1.4 — BSD-2-Clause — /chess.js.txt
 Stockfish.js 17.1.0, lite single-threaded WASM worker, unmodified — GPLv3 — /stockfish.txt

@@ -198,188 +198,205 @@ export function statue(p, w, arena, detail = 40) {
     [0.19, h + 0.017],
   ])
     ring(g, t, r, y);
-  if (p === "p") ball(g, m, 0, h + 0.167, 0, 0.158);
-  if (p === "n") horseHead(group(g, 0, h, 0), m, t);
+  const enamel = textiles[arena],
+    gem = w ? enamel : inlays[arena];
+  const contrast = w ? shade : ivory;
+  // Keep the regional ornament below the crown so each piece reads from overhead.
+  const facets = [12, 7, 8, 16, 10, 6, 14][arena];
+  cyl(g, gem, 0, 0.158, 0, 0.276, 0.302, 0.044, facets);
+  ring(g, t, 0.276, 0.184, 0.009);
+  for (let i = 0; i < facets; i++) {
+    const angle = ((i + 0.5) * 2 * pi) / facets;
+    const stone = mesh(
+      g,
+      new T.OctahedronGeometry(0.027),
+      t,
+      0.286 * Math.sin(angle),
+      0.158,
+      0.286 * Math.cos(angle),
+    );
+    stone.scale.y = 0.77;
+  }
+  if (p === "p") {
+    ball(g, m, 0, h + 0.178, 0, 0.171);
+  }
+  if (p === "n") {
+    const head = group(g, 0, h, -0.076);
+    head.rotation.y = -0.93;
+    head.scale.set(1.14, 1, 0.93);
+    horseHead(head, m, t);
+    for (let j = 0; j < 7; j++)
+      ball(
+        head,
+        gem,
+        0,
+        0.401 - j * 0.049,
+        -0.047 - j * 0.018,
+        0.048,
+        0.058,
+        0.044,
+      );
+    for (let side of [-1, 1])
+      ball(head, contrast, side * 0.121, 0.439, 0.171, 0.021);
+    if (arena === 3)
+      mesh(
+        head,
+        new T.TorusGeometry(0.104, 0.032, 6, 20, pi),
+        gem,
+        0,
+        0.492,
+        -0.043,
+      ).rotation.y = pi / 2;
+  }
   if (p === "r") {
-    cyl(g, m, 0, h + 0.118, 0, 0.255, 0.182, 0.22);
-    ring(g, t, 0.245, h + 0.21);
-    for (let i = 0; i < 8; i++) {
-      let a = (i * pi) / 4;
-      box(
-        g,
-        m,
-        0.203 * Math.sin(a),
-        h + 0.278,
-        0.203 * Math.cos(a),
-        0.103,
-        0.115,
-        0.09,
-      ).rotation.y = a;
+    cyl(g, m, 0, h + 0.124, 0, 0.256, 0.191, 0.218, 8);
+    cyl(g, gem, 0, h + 0.164, 0, 0.243, 0.232, 0.046, 8);
+    box(g, m, 0, h + 0.24, 0, 0.447, 0.07, 0.447);
+    box(g, contrast, 0, h + 0.281, 0, 0.305, 0.018, 0.305);
+    for (let side of [-1, 1]) {
+      box(g, t, 0, h + 0.274, 0.216 * side, 0.445, 0.023, 0.028);
+      box(g, t, 0.216 * side, h + 0.274, 0, 0.028, 0.023, 0.445);
+      for (let j = -1; j <= 1; j++) {
+        box(g, m, j * 0.166, h + 0.328, 0.166 * side, 0.109, 0.123, 0.109);
+        if (!j) box(g, m, 0.166 * side, h + 0.328, 0, 0.109, 0.123, 0.109);
+      }
     }
   }
   if (p === "b") {
-    ball(g, m, 0, h + 0.191, 0, 0.148, 0.216, 0.148);
-    ball(g, t, 0, h + 0.409, 0, 0.043);
-    for (let s of [-1, 1])
-      box(g, t, 0, h + 0.247, s * 0.121, 0.035, 0.194, 0.026).rotation.z = 0.51;
-  }
-  if (p === "k" || p === "q") {
-    cyl(g, m, 0, h + 0.143, 0, 0.18, 0.113, 0.22);
-    ring(g, t, 0.175, h + 0.248, 0.022);
-    if (p === "q") {
-      spikes(g, t, 10, 0.153, h + 0.302, 0.153);
-      ball(g, m, 0, h + 0.28, 0, 0.097);
-      ball(g, t, 0, h + 0.389, 0, 0.036);
-    } else {
-      ball(g, m, 0, h + 0.23, 0, 0.147);
-      box(g, t, 0, h + 0.418, 0, 0.064, 0.24, 0.061);
-      box(g, t, 0, h + 0.441, 0, 0.191, 0.062, 0.062);
-    }
-  }
-  const enamel = textiles[arena],
-    gem = w ? enamel : inlays[arena];
-  cyl(g, gem, 0, 0.162, 0, 0.28, 0.299, 0.043, 32);
-  ring(g, t, 0.276, 0.184, 0.009);
-  // Repeat the standard on the plinth and echo it in each silhouette.
-  const cap = {
-    p: h + 0.224,
-    b: h + 0.223,
-    r: h + 0.294,
-    n: h + 0.5,
-    q: h + 0.241,
-    k: h + 0.235,
-  }[p];
-  for (let i = 0; i < 8; i++) {
-    let a = (i * pi) / 4;
-    let stone = mesh(
-      g,
-      new T.OctahedronGeometry(0.034),
-      t,
-      0.291 * Math.sin(a),
-      0.16,
-      0.291 * Math.cos(a),
-    );
-    stone.scale.y = 0.82;
-  }
-  if (p === "p") {
-    cyl(g, m, 0, cap - 0.022, 0, 0.15, 0.185, 0.071, 16);
-    ring(g, t, 0.181, cap - 0.053, 0.015);
-    for (let s of [-1, 1]) {
-      box(g, t, 0, cap - 0.121, 0.137 * s, 0.04, 0.142, 0.04);
-      box(g, shade, 0, cap - 0.093, 0.141 * s, 0.192, 0.036, 0.023);
-    }
-  }
-  if (p === "r") cyl(g, gem, 0, h + 0.141, 0, 0.236, 0.213, 0.061, 16);
-  const spread = p === "r" ? 0.21 : p === "n" ? 0.11 : 0.149;
-  if (arena === 0) {
-    if (p === "p" || p === "r")
-      cyl(g, t, 0, cap + 0.062, 0, 0.01, spread, 0.186, 8);
-    for (let s of [-1, 1])
-      box(g, enamel, s * 0.148, h - 0.048, 0, 0.071, 0.185, 0.093).rotation.z =
-        s * 0.22;
-  } else if (arena === 1) {
-    for (let j = 0; j < 7; j++) {
-      let a = (j * 2 * pi) / 7;
-      cyl(
-        g,
-        j % 2 ? t : gem,
-        spread * Math.cos(a),
-        cap + 0.069,
-        spread * Math.sin(a),
+    // Two halves of a pointed mitre, separated by a recessed diagonal channel.
+    const mitre = group(g, 0, h + 0.047, 0);
+    mitre.rotation.y = 0.73;
+    const profile = [
+      [0, 0],
+      [0.131, 0],
+      [0.17, 0.061],
+      [0.177, 0.127],
+      [0.153, 0.204],
+      [0.1, 0.28],
+      [0.034, 0.355],
+      [0, 0.376],
+    ];
+    for (const sign of [-1, 1]) {
+      const half = mesh(
+        mitre,
+        new T.LatheGeometry(
+          profile.map(([r, y]) => new T.Vector2(r, y)),
+          32,
+          sign > 0 ? 0 : pi,
+          pi,
+        ),
+        m,
+        sign * 0.027,
         0,
-        0.066,
-        0.243,
-        4,
-      ).rotation.z = -Math.cos(a) * 0.35;
-    }
-  } else if (arena === 2) {
-    for (let side of [-1, 1]) {
-      curve(
-        g,
-        t,
-        [
-          [side * 0.081, cap, 0],
-          [side * 0.214, cap + 0.023, 0.015],
-          [side * 0.274, cap + 0.136, 0],
-          [side * 0.255, cap + 0.197, -0.026],
-        ],
-        0.034,
-      );
-      cyl(
-        g,
-        ivory,
-        side * 0.25,
-        cap + 0.211,
-        -0.026,
-        0,
-        0.034,
-        0.097,
-        8,
-      ).rotation.z = side * 0.29;
-    }
-  } else if (arena === 3) {
-    if (p === "p" || p === "n" || p === "r") {
-      const crest = mesh(
-        g,
-        new T.TorusGeometry(0.161, 0.062, 8, 18, pi),
-        enamel,
-        0,
-        cap - 0.016,
         0,
       );
-      crest.rotation.y = pi / 2;
-      mesh(
-        g,
-        new T.TorusGeometry(0.105, 0.019, 6, 18, pi),
+      half.scale.z = 1.17;
+    }
+    const stripe = box(mitre, contrast, 0, 0.187, 0, 0.054, 0.052, 0.347);
+    stripe.scale.y = 1.5;
+    ring(g, t, 0.185, h + 0.082, 0.017);
+  }
+  if (p === "q") {
+    const count = [8, 7, 6, 8, 7, 6, 9][arena];
+    cyl(g, m, 0, h + 0.145, 0, 0.18, 0.127, 0.225);
+    cyl(g, gem, 0, h + 0.247, 0, 0.203, 0.181, 0.081, count * 2);
+    ring(g, t, 0.197, h + 0.225, 0.019);
+    ring(g, t, 0.203, h + 0.283, 0.014);
+    ball(g, gem, 0, h + 0.289, 0, 0.124, 0.099, 0.124);
+    for (let j = 0; j < count; j++) {
+      const a = (j * 2 * pi) / count,
+        prong = group(g, 0, h + 0.269, 0);
+      prong.rotation.y = a;
+      const spike = cyl(
+        prong,
         t,
         0,
-        cap - 0.016,
-        0,
-      ).rotation.y = pi / 2;
-    } else
-      for (let s of [-1, 1])
-        for (let i = 0; i < 4; i++)
-          ball(
+        0.078,
+        0.224,
+        0.017,
+        0.077,
+        0.207,
+        arena === 5 ? 4 : 6,
+      );
+      spike.rotation.x = 0.417;
+      if (arena === 4 || arena === 3) {
+        const leaf = ball(prong, t, 0, 0.091, 0.228, 0.036, 0.099, 0.027);
+        leaf.rotation.x = 0.51;
+        leaf.rotation.z = 0.25;
+      }
+      ball(prong, t, 0, 0.169, 0.264, 0.037);
+    }
+    if (arena === 5) {
+      // Solar disk and winged brow of the Egyptian diadem.
+      cyl(g, t, 0, h + 0.405, 0, 0.082, 0.082, 0.036).rotation.x = pi / 2;
+      for (let sign of [-1, 1])
+        for (let j = 0; j < 3; j++)
+          box(
             g,
-            t,
-            s * (0.152 + 0.012 * i),
-            cap - 0.1 + i * 0.057,
+            j === 1 ? gem : t,
+            sign * (0.117 + j * 0.028),
+            h + 0.267 + j * 0.031,
+            0.172,
+            0.122,
+            0.026,
+            0.024,
+          ).rotation.z = sign * 0.32;
+    } else ball(g, t, 0, h + 0.39, 0, 0.046);
+  }
+  if (p === "k") {
+    cyl(g, m, 0, h + 0.145, 0, 0.21, 0.114, 0.213);
+    ring(g, t, 0.204, h + 0.237, 0.02);
+    ball(g, gem, 0, h + 0.244, 0, 0.188, 0.125, 0.188);
+    // Crossed finial on both the vertical and horizontal planes.
+    box(g, t, 0, h + 0.405, 0, 0.094, 0.236, 0.094);
+    for (let i = 0; i < 2; i++) {
+      const arm = group(g, 0, h + 0.445, 0);
+      arm.rotation.y = (i * pi) / 2;
+      box(arm, contrast, 0, 0, 0, 0.523, 0.091, 0.104);
+      for (let sign of [-1, 1])
+        box(arm, t, sign * 0.228, 0, 0, 0.065, 0.107, 0.139);
+    }
+    mesh(g, new T.OctahedronGeometry(0.06), gem, 0, h + 0.529, 0);
+  }
+  if (p !== "p") {
+    const bandY = h - 0.063;
+    cyl(
+      g,
+      gem,
+      0,
+      bandY,
+      0,
+      p === "r" ? 0.201 : 0.164,
+      p === "r" ? 0.199 : 0.141,
+      0.066,
+      facets,
+    );
+    if (arena === 5)
+      for (const side of [-1, 1])
+        for (let j = 0; j < 6; j++)
+          box(
+            g,
+            j % 2 ? gem : t,
+            side * (0.148 + j * 0.009),
+            h - 0.022 - j * 0.038,
             0,
-            0.029,
-            0.067,
-            0.051,
-          ).rotation.z = s * 0.65;
-  } else if (arena === 4 || arena === 6) {
-    for (let side of [-1, 1])
-      for (let j = 0; j < 3; j++) {
-        const feather = mesh(
+            0.066,
+            0.038,
+            0.127,
+          );
+    if (arena === 2 || arena === 6 || arena === 4)
+      for (const sign of [-1, 1]) {
+        const wing = mesh(
           g,
           new T.OctahedronGeometry(1),
-          j === 1 ? t : arena === 4 ? enamel : ivory,
-          side * (spread + 0.046 * j),
-          cap + j * 0.048,
-          -j * 0.045,
-        );
-        feather.scale.set(0.043, 0.146, 0.043);
-        feather.rotation.z = -side * (0.23 + j * 0.23);
-      }
-    if (arena === 6) ring(g, t, spread + 0.046, cap + 0.193, 0.018);
-    else if (p === "p") cyl(g, gem, 0, cap + 0.041, 0, 0, 0.221, 0.184, 8);
-  } else {
-    for (let side of [-1, 1])
-      for (let i = 0; i < 7; i++)
-        box(
-          g,
-          i % 2 ? t : enamel,
-          side * (spread + i * 0.011),
-          cap + 0.037 - i * 0.039,
+          arena === 2 ? t : gem,
+          sign * 0.172,
+          bandY - 0.031,
           0,
-          0.086,
-          0.041,
-          0.184,
         );
-    if (p !== "k")
-      cyl(g, t, 0, cap + 0.117, 0, 0.101, 0.101, 0.044).rotation.x = pi / 2;
+        wing.scale.set(0.041, 0.113, 0.055);
+        wing.rotation.z = -sign * 0.61;
+      }
   }
   combine(g);
   return g;

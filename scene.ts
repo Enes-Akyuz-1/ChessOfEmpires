@@ -180,13 +180,22 @@ function model(p, w, active = false) {
     cache.set(id, active ? fighter(p, w, theme) : statue(p, w, theme));
   return cache.get(id).clone();
 }
+let large = false;
+export function setSize(value: boolean) {
+  large = value;
+  dirty = true;
+}
+function sizeStatue(o: T.Object3D, factor = 1) {
+  const width = large ? 1.405 : 1.19;
+  o.scale.set(width, large ? 1.34 : 1.19, width).multiplyScalar(factor);
+}
 export function layout(game, home = false) {
   menu = home;
   army.clear();
   pieces.clear();
   for (let x of game.board().flat().filter(Boolean)) {
     const o = model(x.type, x.color === "w");
-    o.scale.setScalar(1.19);
+    sizeStatue(o);
     o.position.copy(pos(x.square));
     o.userData.square = x.square;
     o.rotation.y = x.color === "w" ? pi : 0;
@@ -197,6 +206,7 @@ export function layout(game, home = false) {
 }
 const dot = new T.CircleGeometry(0.108, 32),
   halo = new T.RingGeometry(0.399, 0.461, 48),
+  largeHalo = new T.RingGeometry(0.453, 0.497, 56),
   palette = [0xf6b746, 0x6afbe0, 0xff6248].map(
     (color) =>
       new T.MeshBasicMaterial({
@@ -210,7 +220,11 @@ export function mark(from = "", moves = [], last: any = null) {
   dirty = true;
   markers.clear();
   function add(s, k, circle = true) {
-    const o = mesh(markers, circle ? halo : dot, palette[k]);
+    const o = mesh(
+      markers,
+      circle ? (large ? largeHalo : halo) : dot,
+      palette[k],
+    );
     o.rotation.x = -pi / 2;
     o.userData.square = s;
     o.position.copy(pos(s));
@@ -419,7 +433,7 @@ export function animate(m, mode, finish, variantOverride = -1) {
         const part = o.getObjectByName(name);
         if (part) part.rotation[axis] = value;
       }
-      original.scale.setScalar(1.19 * Math.max(0.001, 1 - wake));
+      sizeStatue(original, Math.max(0.001, 1 - wake));
       original.visible = wake < 1 || fade > 0;
       actor.scale.setScalar(size * Math.max(0.001, life));
       point.copy(a).lerp(attack ? d : b, progress);
@@ -487,7 +501,7 @@ export function animate(m, mode, finish, variantOverride = -1) {
         fort.position.z += 0.58 * Math.sin(pi * smooth((t - 0.36) / 0.45));
       }
       original.position.copy(t > 0.5 ? b : a);
-      if (fade) original.scale.setScalar(fade * 1.19);
+      if (fade) sizeStatue(original, fade);
       if (enemy) {
         victim.visible = wake < 0.55;
         enemy.visible = !victim.visible && impact < 1;
