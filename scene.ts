@@ -87,7 +87,7 @@ let room: ReturnType<typeof hall>,
   balcony = false;
 export function angle(preset: number) {
   balcony = preset === 1;
-  camera(0, balcony ? 0.634 : preset === 2 ? 1.568 : 1.06, 1, true);
+  camera(0, balcony ? 0.715 : preset === 2 ? 1.568 : 1.06, 1, true);
 }
 for (let i = 0; i < 16; i++) {
   let c = document.createElement("canvas");
@@ -212,6 +212,7 @@ export function mark(from = "", moves = [], last: any = null) {
   function add(s, k, circle = true) {
     const o = mesh(markers, circle ? halo : dot, palette[k]);
     o.rotation.x = -pi / 2;
+    o.userData.square = s;
     o.position.copy(pos(s));
     o.position.y = 0.016;
     o.castShadow = false;
@@ -230,6 +231,17 @@ export function pick(x, y) {
     new T.Vector2((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2),
     cam,
   );
+  if (!ray.ray.intersectPlane(new T.Plane(new V(0, 1, 0), 0), v)) return "";
+  const square =
+    Math.max(Math.abs(v.x), Math.abs(v.z)) < 4
+      ? key(Math.floor(v.x + 4), Math.floor(v.z + 4))
+      : "";
+  // Keep occupied squares and destination markers tappable even behind tall crowns.
+  if (
+    pieces.has(square) ||
+    markers.children.some((m) => m.userData.square === square)
+  )
+    return square;
   if (balcony || pitch < 0.87) {
     const hit = ray.intersectObjects(army.children, true)[0];
     if (hit) {
@@ -238,12 +250,7 @@ export function pick(x, y) {
       if (o?.userData.square) return o.userData.square;
     }
   }
-  if (
-    !ray.ray.intersectPlane(new T.Plane(new V(0, 1, 0), 0), v) ||
-    Math.max(Math.abs(v.x), Math.abs(v.z)) >= 4
-  )
-    return "";
-  return key(Math.floor(v.x + 4), Math.floor(v.z + 4));
+  return square;
 }
 // Transparent ground contact and impact dust use a soft radial falloff.
 const mask = document.createElement("canvas");
