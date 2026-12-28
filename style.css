@@ -266,3 +266,55 @@ body:has(#skip:not([hidden])) header {
 button:disabled {
   opacity: 0.5;
 }
+body::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      #020710b0,
+      transparent 24%,
+      transparent 73%,
+      #030610d9
+    ),
+    radial-gradient(ellipse at 50% 51%, transparent 52%, #03060c73);
+}
+#hud,
+#welcome,
+header {
+  z-index: 2;
+}
+#info {
+  text-shadow:
+    0 2px 5px #000,
+    0 0 16px #000;
+}
+#info small {
+  display: inline-block;
+  background: #11141bbb;
+  border: 1px solid #b791555c;
+  border-radius: 20px;
+  padding: 5px 12px;
+}
+#view {
+  color: #fbd597;
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  #info {
+    background: #0b101bc9;
+    border: 1px solid #d7b57565;
+    border-radius: 10px;
+    padding: 10px 3px;
+  }
+  #info small {
+    border: 0;
+    padding: 4px;
+    letter-spacing: 1px;
+    background: none;
+  }
+  #info h2 {
+    font-size: 17px;
+  }
+}

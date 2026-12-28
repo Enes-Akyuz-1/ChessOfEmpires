@@ -35,7 +35,7 @@ function ball(g, m, x, y, z, a, b = a, c = a) {
   o.scale.set(a, b, c);
   return o;
 }
-function cyl(g, m, x, y, z, a, b, h, n = 32) {
+export function cyl(g, m, x, y, z, a, b, h, n = 32) {
   return mesh(g, new T.CylinderGeometry(a, b, h, n), m, x, y, z);
 }
 function curve(g, m, a, r) {
@@ -50,7 +50,7 @@ function curve(g, m, a, r) {
     m,
   );
 }
-function ring(g, m, r, y, w = 0.013) {
+export function ring(g, m, r, y, w = 0.013) {
   let o = mesh(g, new T.TorusGeometry(r, w, 6, 32), m, 0, y);
   o.rotation.x = pi / 2;
   return o;
@@ -61,7 +61,7 @@ function spikes(g, m, n, r, y, h) {
     cyl(g, m, r * Math.cos(a), y, r * Math.sin(a), 0.002, 0.044, h, 5);
   }
 }
-function combine(g) {
+export function combine(g) {
   const batches = new Map();
   for (let o of [...g.children]) {
     if (!o.isMesh) {
@@ -78,6 +78,59 @@ function combine(g) {
   }
   for (let [m, arr] of batches) mesh(g, mergeGeometries(arr), m);
 }
+// Smooth tapered anatomy along a curved spine, with folds concentrated near the tip.
+function tapered(parent, material, points, r0, r1, folds = 0) {
+  const path = new T.CatmullRomCurve3(points.map((a) => new V(...a)));
+  const n = folds ? 124 : 32;
+  const geo = new T.TubeGeometry(path, n, 1, 16, false),
+    pos = geo.attributes.position;
+  for (let i = 0; i <= n; i++) {
+    const u = i / n,
+      c = path.getPointAt(u);
+    const radius = (r0 + (r1 - r0) * u) * (1 + folds * Math.cos(u * 49 * pi));
+    for (let j = 0; j <= 16; j++) {
+      const k = i * 17 + j,
+        d = new V()
+          .fromBufferAttribute(pos, k)
+          .sub(c)
+          .multiplyScalar(radius)
+          .add(c);
+      pos.setXYZ(k, d.x, d.y, d.z);
+    }
+  }
+  geo.computeVertexNormals();
+  return mesh(parent, geo, material);
+}
+export const veining = new T.TextureLoader().load("/veins.webp");
+veining.colorSpace = T.SRGBColorSpace;
+veining.wrapS = veining.wrapT = T.RepeatWrapping;
+for (const m of [ivory, iron]) {
+  m.map = veining;
+  m.bumpMap = veining;
+  m.bumpScale = 0.003;
+}
+const skinMap = document.createElement("canvas");
+skinMap.width = skinMap.height = 256;
+const brush = skinMap.getContext("2d");
+brush.fillStyle = "#868686";
+brush.fillRect(0, 0, 256, 256);
+for (let i = 0; i < 4600; i++) {
+  brush.strokeStyle = "rgba(0,0,0," + Math.random() * 0.42 + ")";
+  const x = Math.random() * 256,
+    y = Math.random() * 256;
+  brush.beginPath();
+  brush.moveTo(x, y);
+  brush.quadraticCurveTo(
+    x + 4,
+    y + 2,
+    x + Math.random() * 11,
+    y + Math.random() * 8 - 4,
+  );
+  brush.stroke();
+}
+const hideMap = new T.CanvasTexture(skinMap);
+hideMap.wrapS = hideMap.wrapT = T.RepeatWrapping;
+hideMap.repeat.set(3, 3);
 function horseHead(g, m, trim) {
   for (let i = 0; i < 9; i++)
     ball(g, trim, 0, 0.07 + i * 0.042, -0.12 + i * 0.019, 0.058, 0.083, 0.06);
@@ -101,7 +154,7 @@ function horseHead(g, m, trim) {
     );
   }
 }
-export function statue(p, w, detail = 40) {
+export function statue(p, w, arena, detail = 40) {
   let g = new T.Group(),
     m = w ? ivory : iron,
     t = w ? gold : bronze;
@@ -183,9 +236,157 @@ export function statue(p, w, detail = 40) {
       box(g, t, 0, h + 0.441, 0, 0.191, 0.062, 0.062);
     }
   }
+  const enamel = textiles[arena],
+    gem = w ? enamel : inlays[arena];
+  cyl(g, gem, 0, 0.162, 0, 0.28, 0.299, 0.043, 32);
+  ring(g, t, 0.276, 0.184, 0.009);
+  // Repeat the standard on the plinth and echo it in each silhouette.
+  const cap = {
+    p: h + 0.224,
+    b: h + 0.223,
+    r: h + 0.294,
+    n: h + 0.5,
+    q: h + 0.241,
+    k: h + 0.235,
+  }[p];
+  for (let i = 0; i < 8; i++) {
+    let a = (i * pi) / 4;
+    let stone = mesh(
+      g,
+      new T.OctahedronGeometry(0.034),
+      t,
+      0.291 * Math.sin(a),
+      0.16,
+      0.291 * Math.cos(a),
+    );
+    stone.scale.y = 0.82;
+  }
+  if (p === "p") {
+    cyl(g, m, 0, cap - 0.022, 0, 0.15, 0.185, 0.071, 16);
+    ring(g, t, 0.181, cap - 0.053, 0.015);
+    for (let s of [-1, 1]) {
+      box(g, t, 0, cap - 0.121, 0.137 * s, 0.04, 0.142, 0.04);
+      box(g, shade, 0, cap - 0.093, 0.141 * s, 0.192, 0.036, 0.023);
+    }
+  }
+  if (p === "r") cyl(g, gem, 0, h + 0.141, 0, 0.236, 0.213, 0.061, 16);
+  const spread = p === "r" ? 0.21 : p === "n" ? 0.11 : 0.149;
+  if (arena === 0) {
+    if (p === "p" || p === "r")
+      cyl(g, t, 0, cap + 0.062, 0, 0.01, spread, 0.186, 8);
+    for (let s of [-1, 1])
+      box(g, enamel, s * 0.148, h - 0.048, 0, 0.071, 0.185, 0.093).rotation.z =
+        s * 0.22;
+  } else if (arena === 1) {
+    for (let j = 0; j < 7; j++) {
+      let a = (j * 2 * pi) / 7;
+      cyl(
+        g,
+        j % 2 ? t : gem,
+        spread * Math.cos(a),
+        cap + 0.069,
+        spread * Math.sin(a),
+        0,
+        0.066,
+        0.243,
+        4,
+      ).rotation.z = -Math.cos(a) * 0.35;
+    }
+  } else if (arena === 2) {
+    for (let side of [-1, 1]) {
+      curve(
+        g,
+        t,
+        [
+          [side * 0.081, cap, 0],
+          [side * 0.214, cap + 0.023, 0.015],
+          [side * 0.274, cap + 0.136, 0],
+          [side * 0.255, cap + 0.197, -0.026],
+        ],
+        0.034,
+      );
+      cyl(
+        g,
+        ivory,
+        side * 0.25,
+        cap + 0.211,
+        -0.026,
+        0,
+        0.034,
+        0.097,
+        8,
+      ).rotation.z = side * 0.29;
+    }
+  } else if (arena === 3) {
+    if (p === "p" || p === "n" || p === "r") {
+      const crest = mesh(
+        g,
+        new T.TorusGeometry(0.161, 0.062, 8, 18, pi),
+        enamel,
+        0,
+        cap - 0.016,
+        0,
+      );
+      crest.rotation.y = pi / 2;
+      mesh(
+        g,
+        new T.TorusGeometry(0.105, 0.019, 6, 18, pi),
+        t,
+        0,
+        cap - 0.016,
+        0,
+      ).rotation.y = pi / 2;
+    } else
+      for (let s of [-1, 1])
+        for (let i = 0; i < 4; i++)
+          ball(
+            g,
+            t,
+            s * (0.152 + 0.012 * i),
+            cap - 0.1 + i * 0.057,
+            0,
+            0.029,
+            0.067,
+            0.051,
+          ).rotation.z = s * 0.65;
+  } else if (arena === 4 || arena === 6) {
+    for (let side of [-1, 1])
+      for (let j = 0; j < 3; j++) {
+        const feather = mesh(
+          g,
+          new T.OctahedronGeometry(1),
+          j === 1 ? t : arena === 4 ? enamel : ivory,
+          side * (spread + 0.046 * j),
+          cap + j * 0.048,
+          -j * 0.045,
+        );
+        feather.scale.set(0.043, 0.146, 0.043);
+        feather.rotation.z = -side * (0.23 + j * 0.23);
+      }
+    if (arena === 6) ring(g, t, spread + 0.046, cap + 0.193, 0.018);
+    else if (p === "p") cyl(g, gem, 0, cap + 0.041, 0, 0, 0.221, 0.184, 8);
+  } else {
+    for (let side of [-1, 1])
+      for (let i = 0; i < 7; i++)
+        box(
+          g,
+          i % 2 ? t : enamel,
+          side * (spread + i * 0.011),
+          cap + 0.037 - i * 0.039,
+          0,
+          0.086,
+          0.041,
+          0.184,
+        );
+    if (p !== "k")
+      cyl(g, t, 0, cap + 0.117, 0, 0.101, 0.101, 0.044).rotation.x = pi / 2;
+  }
   combine(g);
   return g;
 }
+const inlays = [
+  0xe36554, 0xff651f, 0x86d4ff, 0xe44c35, 0x40cf87, 0x34cbd4, 0xbb9aff,
+].map((c) => mat(c, 0.37));
 const textiles = [
   0x8e1833, 0xc3360e, 0x4486ab, 0xaa2337, 0x23664d, 0x158ea3, 0x6254b9,
 ].map((x) => mat(x, 0.07));
@@ -201,7 +402,7 @@ export function fighter(p, w, arena) {
   function soldier(parent, ride = false) {
     const torso = group(parent, 0, ride ? 0 : 0.54, 0, "chest");
     for (let s of sides) {
-      let leg = group(torso, s * (ride ? 0.22 : 0.101), 0, 0, "leg" + s);
+      let leg = group(torso, s * (ride ? 0.29 : 0.101), 0, 0, "leg" + s);
       ball(leg, leather, 0, -0.14, 0, 0.092, 0.172, 0.089);
       ball(leg, trim, 0, -0.273, 0.043, 0.086, 0.083, 0.077);
       cyl(leg, armor, 0, -0.389, 0, 0.075, 0.057, 0.219);
@@ -209,6 +410,22 @@ export function fighter(p, w, arena) {
       if (ride) leg.rotation.x = -0.42;
     }
     const cape = group(torso, 0, 0.32, -0.11, "cape");
+    for (let j = -5; j <= 5; j++) {
+      const a = j * 0.42;
+      const lamella = box(
+        torso,
+        j % 2 ? armor : trim,
+        0.199 * Math.sin(a),
+        -0.01,
+        0.199 * Math.cos(a),
+        0.071,
+        0.181,
+        0.018,
+      );
+      lamella.rotation.order = "YXZ";
+      lamella.rotation.y = a;
+      lamella.rotation.x = -0.26;
+    }
     for (let j = -4; j <= 4; j++) {
       const strip = box(
         cape,
@@ -250,6 +467,18 @@ export function fighter(p, w, arena) {
     ball(head, skin, 0, 0, 0, 0.126, 0.155, 0.128);
     ball(head, armor, 0, 0.067, 0, 0.152, 0.146, 0.155);
     cyl(head, trim, 0, 0.038, 0, 0.158, 0.16, 0.028);
+    ball(head, armor, 0, -0.064, 0.086, 0.112, 0.099, 0.064);
+    for (let i = -3; i <= 3; i++)
+      box(
+        head,
+        shade,
+        i * 0.023,
+        -0.078,
+        0.151 - 0.002 * i * i,
+        0.008,
+        0.049,
+        0.009,
+      );
     box(head, shade, 0, 0.006, 0.12, 0.212, 0.048, 0.025);
     box(head, trim, 0, -0.023, 0.144, 0.025, 0.116, 0.025);
     for (let s of sides) {
@@ -279,6 +508,18 @@ export function fighter(p, w, arena) {
       ball(arm, armor, 0, -0.136, 0.059, 0.077, 0.163, 0.08).rotation.x = -0.39;
       ball(arm, leather, 0, -0.244, 0.18, 0.068, 0.071, 0.148);
       ball(arm, trim, 0, -0.225, 0.298, 0.069);
+      for (let i = 0; i < 3; i++)
+        cyl(
+          arm,
+          i === 1 ? trim : armor,
+          0,
+          -0.243,
+          0.139 + i * 0.041,
+          0.076,
+          0.072,
+          0.043,
+          12,
+        ).rotation.x = pi / 2;
       if (s === 1 || p === "q") {
         const sword = group(arm, 0, -0.23, 0.31);
         sword.rotation.x = 0.46;
@@ -362,6 +603,43 @@ export function fighter(p, w, arena) {
   if (p === "b" || p === "n") {
     const e = p === "b",
       hide = mat(e ? 0x716c69 : w ? 0x945632 : 0x362421, 0.03, 0.65);
+    hide.bumpMap = hideMap;
+    hide.bumpScale = e ? 0.023 : 0.008;
+    for (let s of sides) {
+      ball(
+        g,
+        hide,
+        0,
+        0.754,
+        s * 0.31,
+        e ? 0.373 : 0.255,
+        e ? 0.406 : 0.298,
+        0.359,
+      );
+      ball(
+        g,
+        hide,
+        s * (e ? 0.221 : 0.15),
+        0.638,
+        0.329,
+        e ? 0.178 : 0.112,
+        e ? 0.316 : 0.285,
+        0.227,
+      );
+    }
+    tapered(
+      g,
+      hide,
+      [
+        [0, 0.91, -0.51],
+        [0, 0.74, -0.688],
+        [0.024, 0.484, -0.677],
+        [0.114, 0.299, -0.748],
+      ],
+      0.041,
+      0.014,
+    );
+    ball(g, shade, 0.116, 0.279, -0.749, 0.034, 0.091, 0.04);
     ball(g, hide, 0, 0.755, 0, e ? 0.427 : 0.269, e ? 0.432 : 0.296, 0.603);
     for (let s of sides)
       for (let z of sides) {
@@ -420,15 +698,28 @@ export function fighter(p, w, arena) {
         ball(skull, hide, s * 0.31, 0.008, 0.065, 0.227, 0.285, 0.091);
         ball(skull, shade, s * 0.205, 0.013, 0.38, 0.032);
         ball(skull, trim, s * 0.205, 0.02, 0.404, 0.011);
-        curve(
+        tapered(
           skull,
           ivory,
           [
             [s * 0.146, -0.118, 0.328],
-            [s * 0.21, -0.245, 0.614],
-            [s * 0.263, -0.149, 0.864],
+            [s * 0.183, -0.214, 0.476],
+            [s * 0.239, -0.249, 0.706],
+            [s * 0.282, -0.134, 0.902],
           ],
-          0.044,
+          0.073,
+          0.002,
+        );
+        ball(skull, ivory, s * 0.211, 0.022, 0.413, 0.008);
+        curve(
+          skull,
+          hide,
+          [
+            [s * 0.165, 0.026, 0.409],
+            [s * 0.205, 0.052, 0.392],
+            [s * 0.246, 0.041, 0.362],
+          ],
+          0.015,
         );
         ball(
           skull,
@@ -442,17 +733,24 @@ export function fighter(p, w, arena) {
         ).rotation.x = 0.39;
       }
       let trunk = group(skull, 0, -0.052, 0.407, "trunk");
-      for (let j = 0; j < 17; j++)
-        ball(
-          trunk,
-          hide,
-          0,
-          -0.036 * j,
-          0.02 * j + 0.0016 * j * j,
-          0.106 - j * 0.003,
-          0.089 - j * 0.002,
-          0.112 - j * 0.003,
-        );
+      tapered(
+        trunk,
+        hide,
+        [
+          [0, 0, -0.032],
+          [0, -0.11, 0.089],
+          [0, -0.392, 0.16],
+          [0, -0.566, 0.284],
+          [0, -0.602, 0.476],
+          [0, -0.519, 0.565],
+        ],
+        0.128,
+        0.049,
+        0.033,
+      );
+      ball(trunk, hide, 0, -0.516, 0.567, 0.049, 0.035, 0.05);
+      for (const side of sides)
+        ball(trunk, shade, side * 0.018, -0.488, 0.573, 0.012, 0.011, 0.016);
       ball(skull, armor, 0, 0.211, 0.23, 0.273, 0.169, 0.238);
       for (let j = 0; j < 6; j++)
         ball(
@@ -465,10 +763,72 @@ export function fighter(p, w, arena) {
           0.056,
           0.047,
         );
-      cyl(skull, cloth, 0, 0.376, 0.207, 0.04, 0.16, 0.205, arena + 4);
+      for (let i = -4; i <= 4; i++) {
+        let a = i * 0.29;
+        ball(
+          skull,
+          trim,
+          0.246 * Math.sin(a),
+          0.173,
+          0.228 + 0.225 * Math.cos(a),
+          0.024,
+        );
+      }
+      if (arena === 3 || arena === 0)
+        for (let i = 0; i < 8; i++)
+          ball(
+            skull,
+            cloth,
+            0,
+            0.394 - i * i * 0.001,
+            0.274 - i * 0.042,
+            0.044,
+            0.105,
+            0.054,
+          );
+      else if (arena === 5)
+        for (let s of sides)
+          for (let j = 0; j < 6; j++)
+            box(
+              skull,
+              j % 2 ? trim : cloth,
+              s * (0.257 + 0.013 * j),
+              0.275 - j * 0.049,
+              0.219,
+              0.083,
+              0.054,
+              0.19,
+            );
+      else cyl(skull, cloth, 0, 0.376, 0.207, 0.04, 0.16, 0.205, arena + 4);
     } else {
       skull.scale.setScalar(1.29);
       horseHead(skull, hide, shade);
+      ball(skull, armor, 0, 0.446, 0.232, 0.095, 0.097, 0.099);
+      for (let s of sides) {
+        curve(
+          skull,
+          trim,
+          [
+            [s * 0.062, 0.539, 0.178],
+            [s * 0.092, 0.438, 0.226],
+            [s * 0.064, 0.28, 0.365],
+          ],
+          0.009,
+        );
+        ball(skull, trim, s * 0.064, 0.28, 0.365, 0.021);
+      }
+      for (let i = 0; i < 7; i++)
+        ball(
+          skull,
+          cloth,
+          0,
+          0.532 - i * 0.012,
+          0.072 - i * 0.023,
+          0.027,
+          0.091,
+          0.036,
+        );
+
       soldier(group(g, 0, 1.045, -0.073), true);
     }
     for (let s of sides) {
@@ -486,6 +846,55 @@ export function fighter(p, w, arena) {
           arena + 3,
         );
       box(g, trim, s * (e ? 0.43 : 0.28), 0.66, -0.04, 0.017, 0.039, 0.603);
+    }
+    for (let s of sides) {
+      const x = s * (e ? 0.434 : 0.284);
+      for (let j = -2; j <= 2; j++) {
+        const stud = mesh(
+          g,
+          new T.OctahedronGeometry(0.048),
+          trim,
+          x,
+          0.862,
+          -0.04 + j * 0.101,
+        );
+        stud.scale.y = j === 0 ? 2 : 1;
+      }
+      for (const z of [-0.316, 0.233])
+        box(g, trim, x, 0.861, z, 0.015, 0.423, 0.024);
+      if (e) {
+        curve(
+          skull,
+          trim,
+          [
+            [s * 0.06, 0.304, 0.35],
+            [s * 0.197, 0.146, 0.365],
+            [s * 0.299, -0.093, 0.19],
+          ],
+          0.017,
+        );
+        curve(
+          skull,
+          trim,
+          [
+            [s * 0.267, 0.211, 0.155],
+            [s * 0.435, 0.164, 0.144],
+            [s * 0.459, -0.08, 0.144],
+            [s * 0.316, -0.219, 0.144],
+          ],
+          0.012,
+        );
+      } else
+        curve(
+          skull,
+          leather,
+          [
+            [s * 0.107, 0.351, 0.145],
+            [s * 0.179, 0.244, -0.04],
+            [s * 0.203, 0.129, -0.414],
+          ],
+          0.012,
+        );
     }
     root.scale.setScalar(e ? 0.69 : 0.56);
   } else if (p === "r") {

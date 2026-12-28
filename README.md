@@ -2,6 +2,12 @@
 
 Mobil tarayıcılar için Türkçe, üç boyutlu satranç oyunu.
 
+## 0.10.0 · Arena ve balkon
+
+Yedi arenanın her birinde oyun alanı zemine işlendi. Taşlar %19 büyüdü ve beklerken de yöreye göre farklı başlıklar, takılar ve renkler taşıyor. Roma kartalı, kuzey kurdu ve Mısır skarabesi gibi sancaklar salonları ayırt etmeyi kolaylaştırıyor. Dekorlar tarihsel ve fantastik öğeleri birleştiriyor.
+
+Maç içinde **Kamera → Balkon** ile tribün açısına geç. Aynı menüden Salon veya Tepeden görünümüne dönebilirsin. Savaşlarda yeni temas zamanlaması, savunma hareketleri, ağır çekim, toz ve malzeme renkli parçalar kullanılıyor.
+
 ## 0.9.0 · Oynanabilir ön sürüm
 
 **Savaş gösterisi** ile altı karakterden birini ve yedi arenadan birini seç. **Yeni oyun** menüsünden bilgisayara karşı, iki kişilik, antrenörlü, serbest, açılış, bulmaca ve sefer modlarına ulaşabilirsin. Seferde her mat bir sonraki arenayı açar.

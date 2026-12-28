@@ -54,7 +54,7 @@ let game = new Chess(),
   busy = false,
   demo = false,
   selected = "",
-  top = false;
+  viewIndex = 0;
 let last: Move,
   worker: Worker,
   revision = 0,
@@ -153,17 +153,23 @@ function settings() {
             '"></label>',
         )
         .join("") +
-      '<a style="color:#eac381" href="/credits.txt" target="_blank">Kaynaklar ve lisanslar · 0.9.0</a><button id="done" class="prime">Tamam</button>',
+      '<a style="color:#eac381" href="/credits.txt" target="_blank">Kaynaklar ve lisanslar · 0.10.0</a><button id="done" class="prime">Tamam</button>',
   );
   $("area").disabled = active && mode === 6;
   article.oninput = () => {
     levels.forEach((_, i) => (levels[i] = Number($("vol" + i).value) / 100));
     volumes();
+    const changed = area !== +$("area").value;
     area = +$("area").value;
     quality = +$("quality").value;
     anim = +$("anim").value;
     labels = $("labels").checked;
     S.configure(area, quality, labels);
+    if (changed) {
+      S.layout(active ? game : new Chess(), !active);
+      selected = "";
+      if (active) S.mark("", [], game.history({ verbose: true }).pop());
+    }
     $("arena").textContent = areas[area].toLocaleUpperCase("tr");
     localStorage.setItem(
       "prefs",
@@ -261,8 +267,8 @@ function begin(moves = []) {
     .pop();
   $("welcome").hidden = true;
   $("hud").hidden = false;
-  top = false;
-  S.camera(0, 0, 1, true);
+  viewIndex = 0;
+  S.angle(0);
   S.configure(area, quality, labels);
   save();
   refresh();
@@ -510,8 +516,28 @@ $("hint").onclick = () => {
   if (!auto()) think(false);
 };
 $("view").onclick = () => {
-  top = !top;
-  S.camera(0, top ? 1.57 : 1.06, 1, true);
+  show(
+    "Kamera",
+    ["Salon", "Balkon", "Tepeden"]
+      .map(
+        (name, i) =>
+          '<button id="cam' +
+          i +
+          '" class="' +
+          (viewIndex === i ? "prime" : "") +
+          '">' +
+          name +
+          "</button>",
+      )
+      .join("") +
+      "<p>Tahta dışından sürükleyerek bakış açısını değiştir. İki parmakla yakınlaştır.</p>",
+  );
+  for (let i = 0; i < 3; i++)
+    $("cam" + i).onclick = () => {
+      viewIndex = i;
+      S.angle(i);
+      close();
+    };
 };
 $("undo").onclick = () => {
   cancel();
@@ -564,7 +590,7 @@ $("demo").onclick = () => {
     $("history").textContent = "";
     $("arena").textContent = areas[t];
     S.configure(t, quality, labels);
-    S.camera(0, 0, 1, true);
+    S.angle(0);
     movie(m, true, true);
   };
 };
